@@ -189,6 +189,15 @@ curl -fsSL "$REPO_RAW/api.php" -o "$WEB_DIR/api.php" \
     && print_ok "api.php downloaded." \
     || { print_err "Failed to download api.php"; exit 1; }
 
+# index.html loads React/ReactDOM/Babel/Tailwind from local /js/ (self-hosted, no CDN
+# at runtime). Vendor them now, else the page 404s them and never renders.
+mkdir -p "$WEB_DIR/js"
+curl -fsSL https://unpkg.com/react@18/umd/react.production.min.js       -o "$WEB_DIR/js/react.js"      || { print_err "Failed to download react.js"; exit 1; }
+curl -fsSL https://unpkg.com/react-dom@18/umd/react-dom.production.min.js -o "$WEB_DIR/js/react-dom.js"  || { print_err "Failed to download react-dom.js"; exit 1; }
+curl -fsSL https://unpkg.com/@babel/standalone@7/babel.min.js            -o "$WEB_DIR/js/babel.min.js"   || { print_err "Failed to download babel.min.js"; exit 1; }
+curl -fsSL https://cdn.tailwindcss.com                                   -o "$WEB_DIR/js/tailwind.js"    || { print_err "Failed to download tailwind.js"; exit 1; }
+print_ok "Frontend libraries (react, react-dom, babel, tailwind) downloaded."
+
 # ============================================================
 # STEP 6: Inject Outline API URL into api.php
 # ============================================================
